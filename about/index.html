@@ -1,13 +1,575 @@
-<!doctype html><html lang=zh><head><title>About &ndash; bash</title><meta name=description content><meta name=viewport content="width=device-width,initial-scale=1"><meta charset=UTF-8><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin=anonymous referrerpolicy=no-referrer><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css integrity="sha512-IW0nhlW5MgNydsXJO40En2EoCkTTjZhI3yuODrZIc8cQ4h1XcF53PsqDHa09NqnkXuIe0Oiyyj171BqZFwISBw==" crossorigin=anonymous referrerpolicy=no-referrer><link id=theme-palette rel=stylesheet href=https://purodn.de5.net/css/palettes/base16-dark.css><link rel=stylesheet href=https://purodn.de5.net/css/risotto.css><link rel=stylesheet href=https://purodn.de5.net/css/custom.css><style id=fouc-fix-style>*{transition:none!important}html,body{background-color:#fff!important}html[data-theme=dark],html[data-theme=dark] body{background-color:#1e1e1e!important}</style><script>(function(){var e=localStorage.getItem("site-theme"),t=window.matchMedia("(prefers-color-scheme: dark)").matches;e==="dark"||!e&&t?document.documentElement.setAttribute("data-theme","dark"):document.documentElement.setAttribute("data-theme","light"),window.addEventListener("load",function(){setTimeout(function(){var e=document.getElementById("fouc-fix-style");e&&e.remove()},50)})})()</script><script src=https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js></script><script src=https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js></script><style>.page__aside hr,.aside__content hr{display:none!important}.aside__content p{margin-bottom:.5rem!important}pre{position:relative;padding-top:40px!important;background-color:#1e1e1e!important;border:1px solid #333!important;border-radius:10px!important;box-shadow:0 4px 15px rgba(0,0,0,.4);overflow-x:auto!important;overflow-y:hidden!important;margin:1.5em 0}pre::-webkit-scrollbar{height:8px}pre::-webkit-scrollbar-thumb{background:#4a4a4a;border-radius:4px}pre::-webkit-scrollbar-track{background:0 0}code{font-family:jetbrains mono,fira code,Menlo,monospace!important;font-size:.92em!important;line-height:1.6!important;color:#d4d4d4!important;background:0 0!important;white-space:pre!important}.copy-code-button{position:absolute;top:10px;right:12px;padding:5px 12px;background:rgba(255,255,255,8%);color:#aaa;border:1px solid rgba(255,255,255,.15);border-radius:6px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);cursor:pointer;font-size:11px;font-weight:500;z-index:100;transition:all .25s ease}.copy-code-button:hover{background:rgba(102,217,239,.2);color:#66d9ef;border-color:#66d9ef;transform:translateY(-1px)}.copy-code-button:active{transform:translateY(0)}p img{cursor:zoom-in;transition:opacity .3s;border-radius:4px;max-width:100%}p img:hover{opacity:.9}.medium-zoom-overlay{z-index:999998!important}.medium-zoom-image--opened{z-index:999999!important}html[data-widen=true] .page{grid-template-areas:"header" "body" "footer"!important;grid-template-columns:minmax(0,1fr)!important;max-width:95%!important}html[data-widen=true] .page__aside{display:none!important}#floating-widgets{position:fixed;bottom:50px;right:40px;display:flex;flex-direction:column;gap:15px;z-index:9999}.widget-btn{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);color:#e0e0e0;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .3s cubic-bezier(.25,.8,.25,1);padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}.widget-btn:hover{background:rgba(255,255,255,.25);color:#fff;transform:translateY(-4px)scale(1.05);box-shadow:0 8px 16px rgba(0,0,0,.5)}.widget-btn:active{transform:translateY(0)scale(.95)}html[data-theme=light] #floating-widgets .widget-btn{background:#fff;border:1px solid rgba(0,0,0,.1);color:#333;box-shadow:0 4px 12px rgba(0,0,0,.1)}html[data-theme=light] #floating-widgets .widget-btn:hover{background:#f8f9fa;color:#000;box-shadow:0 8px 16px rgba(0,0,0,.15)}#btn-back-to-top{opacity:0;visibility:hidden;transform:translateY(20px)}#btn-back-to-top.show{opacity:1;visibility:visible;transform:translateY(0)}.theme-icon,.widen-icon{position:absolute;transition:opacity .3s ease,transform .3s ease}.icon-moon{opacity:1;transform:scale(1)}.icon-sun{opacity:0;transform:scale(.5)}html[data-theme=light] .icon-moon{opacity:0;transform:scale(.5)}html[data-theme=light] .icon-sun{opacity:1;transform:scale(1)}.icon-expand{opacity:1;transform:scale(1)}.icon-compress{opacity:0;transform:scale(.5)}html[data-widen=true] .icon-expand{opacity:0;transform:scale(.5)}html[data-widen=true] .icon-compress{opacity:1;transform:scale(1)}@media screen and (max-width:768px){#floating-widgets{right:15px;bottom:calc(75px + env(safe-area-inset-bottom));gap:12px;transform:scale(.9);transform-origin:bottom right}.widget-btn{width:44px;height:44px;font-size:18px}}</style><div id=floating-widgets><button id=btn-widen-toggle class=widget-btn title="正文拉升 (宽屏阅读)" aria-label="Toggle Reading Mode">
-<i class="fa-solid fa-expand widen-icon icon-expand"></i>
-<i class="fa-solid fa-compress widen-icon icon-compress"></i>
-</button>
-<button id=btn-zh-tw-toggle class=widget-btn title=简繁切换 aria-label="Toggle Traditional/Simplified Chinese">
-<i class="fa-solid fa-language"></i>
-</button>
-<button id=btn-theme-toggle class=widget-btn title=切换浅深色模式 aria-label="Toggle Dark/Light Theme">
-<i class="fa-solid fa-moon theme-icon icon-moon"></i>
-<i class="fa-solid fa-sun theme-icon icon-sun"></i>
-</button>
-<button id=btn-back-to-top class=widget-btn title=回到顶部/直达底部 aria-label="Back to top/bottom">
-<i class="fa-solid fa-arrow-up" id=scroll-icon></i></button></div><script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("pre").forEach(e=>{if(e.querySelector(".copy-code-button"))return;const t=document.createElement("button");t.className="copy-code-button",t.type="button",t.innerText="Copy",t.addEventListener("click",()=>{const n=e.querySelector("code"),s=n?n.innerText:e.innerText;navigator.clipboard.writeText(s).then(()=>{t.innerText="Copied!",t.style.background="rgba(166, 226, 46, 0.2)",t.style.color="#a6e22e",setTimeout(()=>{t.innerText="Copy",t.style.background="",t.style.color=""},2e3)})}),e.appendChild(t)});const c=document.querySelectorAll("p img");c.length>0&&mediumZoom(c,{margin:24,background:"#1e1e1ecf",scrollOffset:40});const f=document.getElementById("btn-widen-toggle");let s=localStorage.getItem("site-widen")==="true";function d(e){e?(document.documentElement.setAttribute("data-widen","true"),localStorage.setItem("site-widen","true")):(document.documentElement.removeAttribute("data-widen"),localStorage.setItem("site-widen","false"))}d(s),f.addEventListener("click",()=>{s=!s,d(s)});const m=document.getElementById("btn-theme-toggle"),t=document.getElementById("theme-palette");let i="/css/palettes/";if(t){const e=t.href.match(/^(.*\/css\/palettes\/)/);e&&(i=e[1])}function u(e){e==="light"?(t&&(t.href=i+"base16-light.css"),document.documentElement.setAttribute("data-theme","light")):(t&&(t.href=i+"base16-dark.css"),document.documentElement.setAttribute("data-theme","dark")),localStorage.setItem("site-theme",e)}m.addEventListener("click",()=>{const e=document.documentElement.getAttribute("data-theme");u(e==="light"?"dark":"light")});const h=document.getElementById("btn-zh-tw-toggle");let o=localStorage.getItem("site-lang")==="zh-TW",a=null,r=null;function l(e){if(typeof OpenCC=="undefined")return;e&&!a&&(a=OpenCC.Converter({from:"cn",to:"tw"})),!e&&!r&&(r=OpenCC.Converter({from:"tw",to:"cn"}));const s=e?a:r,o=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(e){const t=e.parentElement;return t&&(t.closest("SCRIPT")||t.closest("STYLE")||t.closest("PRE")||t.closest("CODE")||t.closest(".copy-code-button"))?NodeFilter.FILTER_REJECT:e.nodeValue.trim()===""?NodeFilter.FILTER_SKIP:NodeFilter.FILTER_ACCEPT}},!1),t=[];let n;for(;n=o.nextNode();)t.push(n);t.forEach(e=>e.nodeValue=s(e.nodeValue)),localStorage.setItem("site-lang",e?"zh-TW":"zh-CN")}setTimeout(()=>{o&&l(!0)},500),h.addEventListener("click",()=>{o=!o,l(o)});const e=document.getElementById("btn-back-to-top"),n=document.getElementById("scroll-icon");window.addEventListener("scroll",()=>{const t=window.pageYOffset||document.documentElement.scrollTop,s=document.documentElement.scrollHeight,o=document.documentElement.clientHeight,i=t+o>=s-50;t>300?e.classList.add("show"):e.classList.remove("show"),t<=10?(n.classList.replace("fa-arrow-up","fa-arrow-down"),e.title="直达底部",e.classList.add("show")):i?(n.classList.replace("fa-arrow-down","fa-arrow-up"),e.title="回到顶部"):n.classList.contains("fa-arrow-down")&&(n.classList.replace("fa-arrow-down","fa-arrow-up"),e.title="回到顶部")}),e.addEventListener("click",()=>{n.classList.contains("fa-arrow-up")?window.scrollTo({top:0,behavior:"smooth"}):window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"})}),window.pageYOffset<=10&&(n.classList.replace("fa-arrow-up","fa-arrow-down"),e.title="直达底部",e.classList.add("show"))})</script></head><body><div class=page><header class=page__header><nav class="page__nav main-nav"><link rel=stylesheet href=/css/custom.css><ul><li class=nomarker><h1 class=page__logo><a href=https://purodn.de5.net/ class=page__logo-inner>bash</a></h1></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/freebsd/ title>FreeBSD</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/linux/ title>Linux</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/routers/ title>Routers</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/other/ title>Other</a></li><li class=main-nav__item><a class="nav-main-item active" href=https://purodn.de5.net/about/ title>About</a></li></ul></nav></header><section class=page__body><header class=content__header><h1>About</h1></header><div class=content__body><div align=center><img src=/images/hey-gary.svg alt="i am Gary" style="width:90%;max-width:600px;margin:2rem 0;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1)"></div></div><footer class=content__footer></footer></section><section class=page__aside><div class=aside__about><div class=aside__about><span class=about__logo role=img>🍚</span>&nbsp;<h1 class=about__title>root</h1></div><ul class=aside__social-links></ul></div></section><footer class=page__footer><p class=copyright>© <strong>Gary</strong>.</p><p class=advertisement>Powered by <a>bash&sh</a>.</p></footer></div></body></html>
+<!DOCTYPE html>
+<html lang="zh">
+
+    <head><title>About &ndash; bash</title>
+<meta name="description" content="">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"/>
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha512-IW0nhlW5MgNydsXJO40En2EoCkTTjZhI3yuODrZIc8cQ4h1XcF53PsqDHa09NqnkXuIe0Oiyyj171BqZFwISBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+<link id="theme-palette" rel="stylesheet" href="https://purodn.de5.net/css/palettes/base16-dark.css">
+<link rel="stylesheet" href="https://purodn.de5.net/css/risotto.css">
+<link rel="stylesheet" href="https://purodn.de5.net/css/custom.css">
+
+
+
+
+
+
+
+
+
+
+
+<style id="fouc-fix-style">
+   
+  * {
+    transition: none !important;
+  }
+   
+  html,
+  body {
+    background-color: #ffffff !important;
+  }
+  html[data-theme="dark"],
+  html[data-theme="dark"] body {
+    background-color: #1e1e1e !important;
+  }
+</style>
+
+<script>
+  (function () {
+    
+    var theme = localStorage.getItem("site-theme");
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    if (theme === "dark" || (!theme && systemDark)) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var fixStyle = document.getElementById("fouc-fix-style");
+        if (fixStyle) fixStyle.remove();
+      }, 50);
+    });
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+
+<style>
+   
+  .page__aside hr,
+  .aside__content hr {
+    display: none !important;
+  }
+  .aside__content p {
+    margin-bottom: 0.5rem !important;
+  }
+
+   
+  pre {
+    position: relative;
+    padding-top: 40px !important;
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    margin: 1.5em 0;
+  }
+  pre::-webkit-scrollbar {
+    height: 8px;
+  }
+  pre::-webkit-scrollbar-thumb {
+    background: #4a4a4a;
+    border-radius: 4px;
+  }
+  pre::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  code {
+    font-family: "JetBrains Mono", "Fira Code", Menlo, monospace !important;
+    font-size: 0.92em !important;
+    line-height: 1.6 !important;
+    color: #d4d4d4 !important;
+    background: transparent !important;
+    white-space: pre !important;
+  }
+
+   
+  .copy-code-button {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 5px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #aaa;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    z-index: 100;
+    transition: all 0.25s ease;
+  }
+  .copy-code-button:hover {
+    background: rgba(102, 217, 239, 0.2);
+    color: #66d9ef;
+    border-color: #66d9ef;
+    transform: translateY(-1px);
+  }
+  .copy-code-button:active {
+    transform: translateY(0px);
+  }
+
+   
+  p img {
+    cursor: zoom-in;
+    transition: opacity 0.3s;
+    border-radius: 4px;
+    max-width: 100%;
+  }
+  p img:hover {
+    opacity: 0.9;
+  }
+  .medium-zoom-overlay {
+    z-index: 999998 !important;
+  }
+  .medium-zoom-image--opened {
+    z-index: 999999 !important;
+  }
+
+   
+  html[data-widen="true"] .page {
+    grid-template-areas: "header" "body" "footer" !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 95% !important;
+  }
+  html[data-widen="true"] .page__aside {
+    display: none !important;
+  }
+
+  #floating-widgets {
+    position: fixed;
+    bottom: 50px;
+    right: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 9999;
+  }
+  .widget-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #e0e0e0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    padding: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .widget-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+  }
+  .widget-btn:active {
+    transform: translateY(0) scale(0.95);
+  }
+
+  html[data-theme="light"] #floating-widgets .widget-btn {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #333333;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  html[data-theme="light"] #floating-widgets .widget-btn:hover {
+    background: #f8f9fa;
+    color: #000000;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  #btn-back-to-top {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+  }
+  #btn-back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .theme-icon,
+  .widen-icon {
+    position: absolute;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  .icon-moon {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .icon-sun {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-theme="light"] .icon-moon {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-theme="light"] .icon-sun {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .icon-expand {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .icon-compress {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-widen="true"] .icon-expand {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-widen="true"] .icon-compress {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media screen and (max-width: 768px) {
+    #floating-widgets {
+      right: 15px;
+      bottom: calc(75px + env(safe-area-inset-bottom));
+      gap: 12px;
+      transform: scale(0.9);
+      transform-origin: bottom right;
+    }
+    .widget-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+    }
+  }
+</style>
+
+<div id="floating-widgets">
+  <button
+    id="btn-widen-toggle"
+    class="widget-btn"
+    title="正文拉升 (宽屏阅读)"
+    aria-label="Toggle Reading Mode"
+  >
+    <i class="fa-solid fa-expand widen-icon icon-expand"></i>
+    <i class="fa-solid fa-compress widen-icon icon-compress"></i>
+  </button>
+  <button
+    id="btn-zh-tw-toggle"
+    class="widget-btn"
+    title="简繁切换"
+    aria-label="Toggle Traditional/Simplified Chinese"
+  >
+    <i class="fa-solid fa-language"></i>
+  </button>
+  <button
+    id="btn-theme-toggle"
+    class="widget-btn"
+    title="切换浅深色模式"
+    aria-label="Toggle Dark/Light Theme"
+  >
+    <i class="fa-solid fa-moon theme-icon icon-moon"></i>
+    <i class="fa-solid fa-sun theme-icon icon-sun"></i>
+  </button>
+  <button
+    id="btn-back-to-top"
+    class="widget-btn"
+    title="回到顶部/直达底部"
+    aria-label="Back to top/bottom"
+  >
+    <i class="fa-solid fa-arrow-up" id="scroll-icon"></i>
+  </button>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    
+    document.querySelectorAll("pre").forEach((pre) => {
+      if (pre.querySelector(".copy-code-button")) return;
+      const button = document.createElement("button");
+      button.className = "copy-code-button";
+      button.type = "button";
+      button.innerText = "Copy";
+      button.addEventListener("click", () => {
+        const codeElement = pre.querySelector("code");
+        const code = codeElement ? codeElement.innerText : pre.innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          button.innerText = "Copied!";
+          button.style.background = "rgba(166, 226, 46, 0.2)";
+          button.style.color = "#a6e22e";
+          setTimeout(() => {
+            button.innerText = "Copy";
+            button.style.background = "";
+            button.style.color = "";
+          }, 2000);
+        });
+      });
+      pre.appendChild(button);
+    });
+
+    
+    const imagesToZoom = document.querySelectorAll("p img");
+    if (imagesToZoom.length > 0) {
+      mediumZoom(imagesToZoom, {
+        margin: 24,
+        background: "#1e1e1ecf",
+        scrollOffset: 40,
+      });
+    }
+
+    
+    const widenToggleBtn = document.getElementById("btn-widen-toggle");
+    let isWiden = localStorage.getItem("site-widen") === "true";
+
+    function applyWiden(state) {
+      if (state) {
+        document.documentElement.setAttribute("data-widen", "true");
+        localStorage.setItem("site-widen", "true");
+      } else {
+        document.documentElement.removeAttribute("data-widen");
+        localStorage.setItem("site-widen", "false");
+      }
+    }
+    applyWiden(isWiden);
+    widenToggleBtn.addEventListener("click", () => {
+      isWiden = !isWiden;
+      applyWiden(isWiden);
+    });
+
+    
+    const themeToggleBtn = document.getElementById("btn-theme-toggle");
+    const themePaletteLink = document.getElementById("theme-palette");
+
+    let baseUrl = "/css/palettes/";
+    if (themePaletteLink) {
+      const hrefMatch = themePaletteLink.href.match(/^(.*\/css\/palettes\/)/);
+      if (hrefMatch) baseUrl = hrefMatch[1];
+    }
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        if (themePaletteLink)
+          themePaletteLink.href = baseUrl + "base16-light.css";
+        document.documentElement.setAttribute("data-theme", "light");
+      } else {
+        if (themePaletteLink)
+          themePaletteLink.href = baseUrl + "base16-dark.css";
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      localStorage.setItem("site-theme", theme);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      applyTheme(currentTheme === "light" ? "dark" : "light");
+    });
+
+    
+    const zhTwToggleBtn = document.getElementById("btn-zh-tw-toggle");
+    let isTraditional = localStorage.getItem("site-lang") === "zh-TW";
+    let s2tConverter = null,
+      t2sConverter = null;
+
+    function doConversion(toTraditional) {
+      if (typeof OpenCC === "undefined") return;
+      if (toTraditional && !s2tConverter)
+        s2tConverter = OpenCC.Converter({ from: "cn", to: "tw" });
+      if (!toTraditional && !t2sConverter)
+        t2sConverter = OpenCC.Converter({ from: "tw", to: "cn" });
+      const converter = toTraditional ? s2tConverter : t2sConverter;
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode: function (node) {
+            const parent = node.parentElement;
+            if (
+              parent &&
+              (parent.closest("SCRIPT") ||
+                parent.closest("STYLE") ||
+                parent.closest("PRE") ||
+                parent.closest("CODE") ||
+                parent.closest(".copy-code-button"))
+            ) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (node.nodeValue.trim() === "") return NodeFilter.FILTER_SKIP;
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        },
+        false,
+      );
+
+      const nodesToConvert = [];
+      let node;
+      while ((node = walker.nextNode())) nodesToConvert.push(node);
+      nodesToConvert.forEach((n) => (n.nodeValue = converter(n.nodeValue)));
+      localStorage.setItem("site-lang", toTraditional ? "zh-TW" : "zh-CN");
+    }
+
+    setTimeout(() => {
+      if (isTraditional) doConversion(true);
+    }, 500);
+
+    zhTwToggleBtn.addEventListener("click", () => {
+      isTraditional = !isTraditional;
+      doConversion(isTraditional);
+    });
+
+    
+    const backToTopBtn = document.getElementById("btn-back-to-top");
+    const scrollIcon = document.getElementById("scroll-icon");
+
+    window.addEventListener("scroll", () => {
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const clientHeight = document.documentElement.clientHeight;
+      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 50;
+
+      if (scrollTop > 300) {
+        backToTopBtn.classList.add("show");
+      } else {
+        backToTopBtn.classList.remove("show");
+      }
+
+      if (scrollTop <= 10) {
+        scrollIcon.classList.replace("fa-arrow-up", "fa-arrow-down");
+        backToTopBtn.title = "直达底部";
+        backToTopBtn.classList.add("show");
+      } else if (isAtBottom) {
+        scrollIcon.classList.replace("fa-arrow-down", "fa-arrow-up");
+        backToTopBtn.title = "回到顶部";
+      } else {
+        if (scrollIcon.classList.contains("fa-arrow-down")) {
+          scrollIcon.classList.replace("fa-arrow-down", "fa-arrow-up");
+          backToTopBtn.title = "回到顶部";
+        }
+      }
+    });
+
+    backToTopBtn.addEventListener("click", () => {
+      if (scrollIcon.classList.contains("fa-arrow-up")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    });
+
+    if (window.pageYOffset <= 10) {
+      scrollIcon.classList.replace("fa-arrow-up", "fa-arrow-down");
+      backToTopBtn.title = "直达底部";
+      backToTopBtn.classList.add("show");
+    }
+  });
+</script>
+
+</head>
+
+    <body>
+        <div class="page">
+
+            <header class="page__header"><nav class="page__nav main-nav">
+    <link rel="stylesheet" href="/css/custom.css">
+    <ul>
+      <li class="nomarker"><h1 class="page__logo"><a href="https://purodn.de5.net/" class="page__logo-inner">bash</a></h1></li>
+    
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/freebsd/" title="">FreeBSD</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/linux/" title="">Linux</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/routers/" title="">Routers</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/other/" title="">Other</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item active" href="https://purodn.de5.net/about/" title="">About</a></li>
+    
+    </ul>
+</nav>
+</header>
+
+            <section class="page__body">
+    <header class="content__header">
+        <h1>About</h1>
+    </header>
+    <div class="content__body">
+        <div align="center">
+  <img src="/images/hey-gary.svg" alt="i am Gary" style="width: 90%; max-width: 600px; margin: 2rem 0; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+</div>
+
+
+
+    </div>
+    <footer class="content__footer"></footer>
+
+            </section>
+
+            <section class="page__aside">
+                <div class="aside__about">
+<div class="aside__about">
+    <span class="about__logo" role="img">🍚</span>&nbsp;
+    
+<h1 class="about__title">root</h1>
+
+</div>
+
+
+<ul class="aside__social-links">
+    
+</ul>
+</div></section>
+
+            <footer class="page__footer">
+ <p class="copyright">© <strong>Gary</strong>.</p>
+ <p class="advertisement">Powered by <a>bash&sh</a>.</p>
+</footer>
+
+        </div>
+    </body>
+
+</html>

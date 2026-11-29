@@ -1,117 +1,771 @@
-<!doctype html><html lang=zh><head><title>04.RouterOS使用queue_tree配置流量整形 &ndash; bash</title><meta name=description content><meta name=viewport content="width=device-width,initial-scale=1"><meta charset=UTF-8><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin=anonymous referrerpolicy=no-referrer><link rel=stylesheet href=https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css integrity="sha512-IW0nhlW5MgNydsXJO40En2EoCkTTjZhI3yuODrZIc8cQ4h1XcF53PsqDHa09NqnkXuIe0Oiyyj171BqZFwISBw==" crossorigin=anonymous referrerpolicy=no-referrer><link id=theme-palette rel=stylesheet href=https://purodn.de5.net/css/palettes/base16-dark.css><link rel=stylesheet href=https://purodn.de5.net/css/risotto.css><link rel=stylesheet href=https://purodn.de5.net/css/custom.css><style id=fouc-fix-style>*{transition:none!important}html,body{background-color:#fff!important}html[data-theme=dark],html[data-theme=dark] body{background-color:#1e1e1e!important}</style><script>(function(){var e=localStorage.getItem("site-theme"),t=window.matchMedia("(prefers-color-scheme: dark)").matches;e==="dark"||!e&&t?document.documentElement.setAttribute("data-theme","dark"):document.documentElement.setAttribute("data-theme","light"),window.addEventListener("load",function(){setTimeout(function(){var e=document.getElementById("fouc-fix-style");e&&e.remove()},50)})})()</script><script src=https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js></script><script src=https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js></script><style>.page__aside hr,.aside__content hr{display:none!important}.aside__content p{margin-bottom:.5rem!important}pre{position:relative;padding-top:40px!important;background-color:#1e1e1e!important;border:1px solid #333!important;border-radius:10px!important;box-shadow:0 4px 15px rgba(0,0,0,.4);overflow-x:auto!important;overflow-y:hidden!important;margin:1.5em 0}pre::-webkit-scrollbar{height:8px}pre::-webkit-scrollbar-thumb{background:#4a4a4a;border-radius:4px}pre::-webkit-scrollbar-track{background:0 0}code{font-family:jetbrains mono,fira code,Menlo,monospace!important;font-size:.92em!important;line-height:1.6!important;color:#d4d4d4!important;background:0 0!important;white-space:pre!important}.copy-code-button{position:absolute;top:10px;right:12px;padding:5px 12px;background:rgba(255,255,255,8%);color:#aaa;border:1px solid rgba(255,255,255,.15);border-radius:6px;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);cursor:pointer;font-size:11px;font-weight:500;z-index:100;transition:all .25s ease}.copy-code-button:hover{background:rgba(102,217,239,.2);color:#66d9ef;border-color:#66d9ef;transform:translateY(-1px)}.copy-code-button:active{transform:translateY(0)}p img{cursor:zoom-in;transition:opacity .3s;border-radius:4px;max-width:100%}p img:hover{opacity:.9}.medium-zoom-overlay{z-index:999998!important}.medium-zoom-image--opened{z-index:999999!important}html[data-widen=true] .page{grid-template-areas:"header" "body" "footer"!important;grid-template-columns:minmax(0,1fr)!important;max-width:95%!important}html[data-widen=true] .page__aside{display:none!important}#floating-widgets{position:fixed;bottom:50px;right:40px;display:flex;flex-direction:column;gap:15px;z-index:9999}.widget-btn{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);color:#e0e0e0;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .3s cubic-bezier(.25,.8,.25,1);padding:0;box-shadow:0 4px 12px rgba(0,0,0,.4)}.widget-btn:hover{background:rgba(255,255,255,.25);color:#fff;transform:translateY(-4px)scale(1.05);box-shadow:0 8px 16px rgba(0,0,0,.5)}.widget-btn:active{transform:translateY(0)scale(.95)}html[data-theme=light] #floating-widgets .widget-btn{background:#fff;border:1px solid rgba(0,0,0,.1);color:#333;box-shadow:0 4px 12px rgba(0,0,0,.1)}html[data-theme=light] #floating-widgets .widget-btn:hover{background:#f8f9fa;color:#000;box-shadow:0 8px 16px rgba(0,0,0,.15)}#btn-back-to-top{opacity:0;visibility:hidden;transform:translateY(20px)}#btn-back-to-top.show{opacity:1;visibility:visible;transform:translateY(0)}.theme-icon,.widen-icon{position:absolute;transition:opacity .3s ease,transform .3s ease}.icon-moon{opacity:1;transform:scale(1)}.icon-sun{opacity:0;transform:scale(.5)}html[data-theme=light] .icon-moon{opacity:0;transform:scale(.5)}html[data-theme=light] .icon-sun{opacity:1;transform:scale(1)}.icon-expand{opacity:1;transform:scale(1)}.icon-compress{opacity:0;transform:scale(.5)}html[data-widen=true] .icon-expand{opacity:0;transform:scale(.5)}html[data-widen=true] .icon-compress{opacity:1;transform:scale(1)}@media screen and (max-width:768px){#floating-widgets{right:15px;bottom:calc(75px + env(safe-area-inset-bottom));gap:12px;transform:scale(.9);transform-origin:bottom right}.widget-btn{width:44px;height:44px;font-size:18px}}</style><div id=floating-widgets><button id=btn-widen-toggle class=widget-btn title="正文拉升 (宽屏阅读)" aria-label="Toggle Reading Mode">
-<i class="fa-solid fa-expand widen-icon icon-expand"></i>
-<i class="fa-solid fa-compress widen-icon icon-compress"></i>
-</button>
-<button id=btn-zh-tw-toggle class=widget-btn title=简繁切换 aria-label="Toggle Traditional/Simplified Chinese">
-<i class="fa-solid fa-language"></i>
-</button>
-<button id=btn-theme-toggle class=widget-btn title=切换浅深色模式 aria-label="Toggle Dark/Light Theme">
-<i class="fa-solid fa-moon theme-icon icon-moon"></i>
-<i class="fa-solid fa-sun theme-icon icon-sun"></i>
-</button>
-<button id=btn-back-to-top class=widget-btn title=回到顶部/直达底部 aria-label="Back to top/bottom">
-<i class="fa-solid fa-arrow-up" id=scroll-icon></i></button></div><script>document.addEventListener("DOMContentLoaded",function(){document.querySelectorAll("pre").forEach(e=>{if(e.querySelector(".copy-code-button"))return;const t=document.createElement("button");t.className="copy-code-button",t.type="button",t.innerText="Copy",t.addEventListener("click",()=>{const n=e.querySelector("code"),s=n?n.innerText:e.innerText;navigator.clipboard.writeText(s).then(()=>{t.innerText="Copied!",t.style.background="rgba(166, 226, 46, 0.2)",t.style.color="#a6e22e",setTimeout(()=>{t.innerText="Copy",t.style.background="",t.style.color=""},2e3)})}),e.appendChild(t)});const c=document.querySelectorAll("p img");c.length>0&&mediumZoom(c,{margin:24,background:"#1e1e1ecf",scrollOffset:40});const f=document.getElementById("btn-widen-toggle");let s=localStorage.getItem("site-widen")==="true";function d(e){e?(document.documentElement.setAttribute("data-widen","true"),localStorage.setItem("site-widen","true")):(document.documentElement.removeAttribute("data-widen"),localStorage.setItem("site-widen","false"))}d(s),f.addEventListener("click",()=>{s=!s,d(s)});const m=document.getElementById("btn-theme-toggle"),t=document.getElementById("theme-palette");let i="/css/palettes/";if(t){const e=t.href.match(/^(.*\/css\/palettes\/)/);e&&(i=e[1])}function u(e){e==="light"?(t&&(t.href=i+"base16-light.css"),document.documentElement.setAttribute("data-theme","light")):(t&&(t.href=i+"base16-dark.css"),document.documentElement.setAttribute("data-theme","dark")),localStorage.setItem("site-theme",e)}m.addEventListener("click",()=>{const e=document.documentElement.getAttribute("data-theme");u(e==="light"?"dark":"light")});const h=document.getElementById("btn-zh-tw-toggle");let o=localStorage.getItem("site-lang")==="zh-TW",a=null,r=null;function l(e){if(typeof OpenCC=="undefined")return;e&&!a&&(a=OpenCC.Converter({from:"cn",to:"tw"})),!e&&!r&&(r=OpenCC.Converter({from:"tw",to:"cn"}));const s=e?a:r,o=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:function(e){const t=e.parentElement;return t&&(t.closest("SCRIPT")||t.closest("STYLE")||t.closest("PRE")||t.closest("CODE")||t.closest(".copy-code-button"))?NodeFilter.FILTER_REJECT:e.nodeValue.trim()===""?NodeFilter.FILTER_SKIP:NodeFilter.FILTER_ACCEPT}},!1),t=[];let n;for(;n=o.nextNode();)t.push(n);t.forEach(e=>e.nodeValue=s(e.nodeValue)),localStorage.setItem("site-lang",e?"zh-TW":"zh-CN")}setTimeout(()=>{o&&l(!0)},500),h.addEventListener("click",()=>{o=!o,l(o)});const e=document.getElementById("btn-back-to-top"),n=document.getElementById("scroll-icon");window.addEventListener("scroll",()=>{const t=window.pageYOffset||document.documentElement.scrollTop,s=document.documentElement.scrollHeight,o=document.documentElement.clientHeight,i=t+o>=s-50;t>300?e.classList.add("show"):e.classList.remove("show"),t<=10?(n.classList.replace("fa-arrow-up","fa-arrow-down"),e.title="直达底部",e.classList.add("show")):i?(n.classList.replace("fa-arrow-down","fa-arrow-up"),e.title="回到顶部"):n.classList.contains("fa-arrow-down")&&(n.classList.replace("fa-arrow-down","fa-arrow-up"),e.title="回到顶部")}),e.addEventListener("click",()=>{n.classList.contains("fa-arrow-up")?window.scrollTo({top:0,behavior:"smooth"}):window.scrollTo({top:document.documentElement.scrollHeight,behavior:"smooth"})}),window.pageYOffset<=10&&(n.classList.replace("fa-arrow-up","fa-arrow-down"),e.title="直达底部",e.classList.add("show"))})</script></head><body><div class=page><header class=page__header><nav class="page__nav main-nav"><link rel=stylesheet href=/css/custom.css><ul><li class=nomarker><h1 class=page__logo><a href=https://purodn.de5.net/ class=page__logo-inner>bash</a></h1></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/freebsd/ title>FreeBSD</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/linux/ title>Linux</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/routers/ title>Routers</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/categories/other/ title>Other</a></li><li class=main-nav__item><a class=nav-main-item href=https://purodn.de5.net/about/ title>About</a></li></ul></nav></header><section class=page__body><header class=content__header><h1>04.RouterOS使用queue_tree配置流量整形</h1></header><div class=content__body><h1 id=本教程介绍使用-queue-tree-开启-ros-的流控功能>本教程介绍使用 queue tree 开启 ROS 的流控功能</h1><p>本教程介绍如何使用 RouterOS 的 <code>queue tree</code> 实现流量整形。
-文章分成两种方案：</p><ol><li><strong>为 DNS、Web 等小包流量设置更高优先级</strong>，提高网页响应速度，适合一般用户；</li><li><strong>为宽带及特定服务设定上传/下载限速，并按服务设定优先级</strong>，适合 BT/PT 等大流量应用用户。</li></ol><hr><h2 id=1为-dnsweb-等小包流量设置更高优先级提高网页响应速度适合一般用户使用>1、为 DNS、Web 等小包流量设置更高优先级，提高网页响应速度，适合一般用户使用。</h2><h3 id=添加queue-type>添加queue type</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>128</span> fq-codel-interval<span style=color:#f92672>=</span>30ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>128</span> fq-codel-memlimit<span style=color:#f92672>=</span>4096.0KiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-target<span style=color:#f92672>=</span>3ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Dns_Up
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>256</span> fq-codel-interval<span style=color:#f92672>=</span>30ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>128</span> fq-codel-memlimit<span style=color:#f92672>=</span>8.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-target<span style=color:#f92672>=</span>3ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Dns_Down
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-memlimit<span style=color:#f92672>=</span>8.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-target<span style=color:#f92672>=</span>5ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Small_Up
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-memlimit<span style=color:#f92672>=</span>16.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-target<span style=color:#f92672>=</span>5ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Small_Down
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-memlimit<span style=color:#f92672>=</span>64.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1400</span> fq-codel-target<span style=color:#f92672>=</span>5ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Web_Up
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>1024</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>4096</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> fq-codel-target<span style=color:#f92672>=</span>5ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Web_Down
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>1024</span> fq-codel-interval<span style=color:#f92672>=</span>100ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>8192</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1400</span> fq-codel-target<span style=color:#f92672>=</span>8ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Stream_Up
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-interval<span style=color:#f92672>=</span>100ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>10240</span> fq-codel-memlimit<span style=color:#f92672>=</span>256.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> fq-codel-target<span style=color:#f92672>=</span>8ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Stream_Down
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-interval<span style=color:#f92672>=</span>100ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>10240</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1400</span> fq-codel-target<span style=color:#f92672>=</span>20ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Nomark_Up
-</span></span><span style=display:flex><span>/queue type add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>4096</span>  fq-codel-interval<span style=color:#f92672>=</span>100ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>10240</span> fq-codel-memlimit<span style=color:#f92672>=</span>256.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> fq-codel-target<span style=color:#f92672>=</span>15ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Nomark_Down
-</span></span></code></pre></div><h3 id=配置-queue-tree>配置 queue tree</h3><blockquote><p>自行修改桥的名称（bridge1）及pppoe拨号口（pppoe-out1）的名称</p></blockquote><h4 id=注下行down配置了bridge则用beidge未配置则用lan网卡>注：下行Down，配置了bridge则用beidge，未配置则用lan网卡</h4><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.005 name<span style=color:#f92672>=</span>Dns-packet-Down packet-mark<span style=color:#f92672>=</span>Dns-packet parent<span style=color:#f92672>=</span>bridge1 priority<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span> queue<span style=color:#f92672>=</span>Fq_Codel_Dns_Down
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.01 name<span style=color:#f92672>=</span>Small-packet-Down packet-mark<span style=color:#f92672>=</span>Small-packet parent<span style=color:#f92672>=</span>bridge1 priority<span style=color:#f92672>=</span><span style=color:#ae81ff>2</span> queue<span style=color:#f92672>=</span>Fq_Codel_Small_Down
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.03 name<span style=color:#f92672>=</span>Web-packet-Down packet-mark<span style=color:#f92672>=</span>Web-packet parent<span style=color:#f92672>=</span>bridge1 priority<span style=color:#f92672>=</span><span style=color:#ae81ff>3</span> queue<span style=color:#f92672>=</span>Fq_Codel_Web_Down
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.06 name<span style=color:#f92672>=</span>Stream-Packet-Down packet-mark<span style=color:#f92672>=</span>Stream-packet parent<span style=color:#f92672>=</span>bridge1 priority<span style=color:#f92672>=</span><span style=color:#ae81ff>4</span> queue<span style=color:#f92672>=</span>Fq_Codel_Stream_Down
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.1 name<span style=color:#f92672>=</span>Nomark-Packet-Down packet-mark<span style=color:#f92672>=</span>no-mark parent<span style=color:#f92672>=</span>bridge1 priority<span style=color:#f92672>=</span><span style=color:#ae81ff>6</span> queue<span style=color:#f92672>=</span>Fq_Codel_Nomark_Down
-</span></span></code></pre></div><h4 id=注上行up接口直接用网卡wan>注：上行UP，接口直接用网卡wan</h4><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.005 name<span style=color:#f92672>=</span>Dns-packet-Up packet-mark<span style=color:#f92672>=</span>Dns-packet parent<span style=color:#f92672>=</span>wan priority<span style=color:#f92672>=</span><span style=color:#ae81ff>1</span> queue<span style=color:#f92672>=</span>Fq_Codel_Dns_Up
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.01 name<span style=color:#f92672>=</span>Small-packet-Up packet-mark<span style=color:#f92672>=</span>Small-packet parent<span style=color:#f92672>=</span>wan priority<span style=color:#f92672>=</span><span style=color:#ae81ff>2</span> queue<span style=color:#f92672>=</span>Fq_Codel_Small_Up
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.03 name<span style=color:#f92672>=</span>Web-packet-Up packet-mark<span style=color:#f92672>=</span>Web-packet parent<span style=color:#f92672>=</span>wan priority<span style=color:#f92672>=</span><span style=color:#ae81ff>3</span> queue<span style=color:#f92672>=</span>Fq_Codel_Web_Up
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.06 name<span style=color:#f92672>=</span>Stream-Packet-Up packet-mark<span style=color:#f92672>=</span>Stream-packet parent<span style=color:#f92672>=</span>wan priority<span style=color:#f92672>=</span><span style=color:#ae81ff>4</span> queue<span style=color:#f92672>=</span>Fq_Codel_Stream_Up
-</span></span><span style=display:flex><span>/queue tree add bucket-size<span style=color:#f92672>=</span>0.1 name<span style=color:#f92672>=</span>Nomark-Packet-Up packet-mark<span style=color:#f92672>=</span>no-mark parent<span style=color:#f92672>=</span>wan priority<span style=color:#f92672>=</span><span style=color:#ae81ff>6</span> queue<span style=color:#f92672>=</span>Fq_Codel_Nomark_Up
-</span></span></code></pre></div><h3 id=ipv4防火墙中使用mangle标记不同类型的流量可直接复制不用修改>ipv4防火墙中使用mangle标记不同类型的流量（可直接复制，不用修改）</h3><p>下面示例为 IPv4 的 mangle 标记规则：</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span><span style=color:#ae81ff>53</span> protocol<span style=color:#f92672>=</span>udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>53,853 protocol<span style=color:#f92672>=</span>tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting new-packet-mark<span style=color:#f92672>=</span>Web-packet packet-mark<span style=color:#f92672>=</span>no-mark passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>80,443,8080 protocol<span style=color:#f92672>=</span>tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting new-packet-mark<span style=color:#f92672>=</span>Web-packet packet-mark<span style=color:#f92672>=</span>no-mark passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>80,443,8080 protocol<span style=color:#f92672>=</span>udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting new-packet-mark<span style=color:#f92672>=</span>Small-packet packet-mark<span style=color:#f92672>=</span>no-mark packet-size<span style=color:#f92672>=</span>0-512 connection-bytes<span style=color:#f92672>=</span>0-256k passthrough<span style=color:#f92672>=</span>no
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting new-packet-mark<span style=color:#f92672>=</span>Stream-packet packet-mark<span style=color:#f92672>=</span>no-mark passthrough<span style=color:#f92672>=</span>no
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span><span style=color:#ae81ff>53</span> protocol<span style=color:#f92672>=</span>udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>53,853 protocol<span style=color:#f92672>=</span>tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward new-packet-mark<span style=color:#f92672>=</span>Web-packet packet-mark<span style=color:#f92672>=</span>no-mark passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>80,443,8080 protocol<span style=color:#f92672>=</span>tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward new-packet-mark<span style=color:#f92672>=</span>Web-packet packet-mark<span style=color:#f92672>=</span>no-mark passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>80,443,8080 protocol<span style=color:#f92672>=</span>udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward new-packet-mark<span style=color:#f92672>=</span>Small-packet packet-mark<span style=color:#f92672>=</span>no-mark packet-size<span style=color:#f92672>=</span>0-512 connection-bytes<span style=color:#f92672>=</span>0-256k passthrough<span style=color:#f92672>=</span>no
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward new-packet-mark<span style=color:#f92672>=</span>Stream-packet packet-mark<span style=color:#f92672>=</span>no-mark passthrough<span style=color:#f92672>=</span>no
-</span></span></code></pre></div><blockquote><p>ipv6防火墙中使用mangle标记不同类型的流量（可直接复制，不用修改）</p></blockquote><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Stream-packet packet-mark=no-mark passthrough=no
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 connection-bytes=0-256k passthrough=no
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Stream-packet packet-mark=no-mark passthrough=no
-</span></span></code></pre></div><hr><h2 id=2为宽带及特定服务设定上传下载限速并按服务设定优先级主要适合ptbt用户pcdn也可参考使用一般家用用第一种即可>2、为宽带及特定服务设定上传下载限速，并按服务设定优先级，主要适合PT、BT用户，PCDN也可参考使用，一般家用用第一种即可</h2><p>添加queue type，为每个类型的流量添加一个type</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>/queue type
-</span></span><span style=display:flex><span>set <span style=color:#ae81ff>1</span> pfifo-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>256</span>
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>128</span> fq-codel-interval<span style=color:#f92672>=</span>30ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>128</span> fq-codel-memlimit<span style=color:#f92672>=</span>4096.0KiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-target<span style=color:#f92672>=</span>3ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Dns_Up
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>256</span> fq-codel-interval<span style=color:#f92672>=</span>30ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>128</span> fq-codel-memlimit<span style=color:#f92672>=</span>8.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-target<span style=color:#f92672>=</span>3ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Dns_Down
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-memlimit<span style=color:#f92672>=</span>8.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Small_Up
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-memlimit<span style=color:#f92672>=</span>16.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Small_Down
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-memlimit<span style=color:#f92672>=</span>64.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1400</span> kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Web_Up
-</span></span><span style=display:flex><span>add fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>4096</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Web_Down
-</span></span><span style=display:flex><span>add fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>8192</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1400</span> fq-codel-target<span style=color:#f92672>=</span>8ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Pt_Up
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>8192</span> fq-codel-memlimit<span style=color:#f92672>=</span>256.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> fq-codel-target<span style=color:#f92672>=</span>8ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Pt_Down
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>8192</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1400</span> fq-codel-target<span style=color:#f92672>=</span>20ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Nomark_Up
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>4096</span> fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>8192</span> fq-codel-memlimit<span style=color:#f92672>=</span>256.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> fq-codel-target<span style=color:#f92672>=</span>15ms kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Nomark_Down
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>8192</span> fq-codel-memlimit<span style=color:#f92672>=</span>128.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1500</span> kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Down
-</span></span><span style=display:flex><span>add fq-codel-flows<span style=color:#f92672>=</span><span style=color:#ae81ff>2048</span> fq-codel-interval<span style=color:#f92672>=</span>50ms fq-codel-limit<span style=color:#f92672>=</span><span style=color:#ae81ff>4096</span> fq-codel-memlimit<span style=color:#f92672>=</span>64.0MiB fq-codel-quantum<span style=color:#f92672>=</span><span style=color:#ae81ff>1480</span> kind<span style=color:#f92672>=</span>fq-codel name<span style=color:#f92672>=</span>Fq_Codel_Up
-</span></span></code></pre></div><p><img src=assets/11.png alt=11></p><h3 id=ipv4防火墙中使用mangle标记需设定优先级的流量>ipv4防火墙中使用mangle标记需设定优先级的流量</h3><h3 id=通过端口标记dns流量>通过端口标记DNS流量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-bash data-lang=bash><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting comment<span style=color:#f92672>=</span>DNS disabled<span style=color:#f92672>=</span>yes new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span><span style=color:#ae81ff>53</span> protocol<span style=color:#f92672>=</span>udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>prerouting comment<span style=color:#f92672>=</span>DNS disabled<span style=color:#f92672>=</span>yes new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>53,853 protocol<span style=color:#f92672>=</span>tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward comment<span style=color:#f92672>=</span>DNS disabled<span style=color:#f92672>=</span>yes new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span><span style=color:#ae81ff>53</span> protocol<span style=color:#f92672>=</span>udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action<span style=color:#f92672>=</span>mark-packet chain<span style=color:#f92672>=</span>forward comment<span style=color:#f92672>=</span>DNS disabled<span style=color:#f92672>=</span>yes new-packet-mark<span style=color:#f92672>=</span>Dns-packet passthrough<span style=color:#f92672>=</span>no port<span style=color:#f92672>=</span>53,853 protocol<span style=color:#f92672>=</span>tcp
-</span></span></code></pre></div><h3 id=通过端口标记web流量>通过端口标记WEB流量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
-</span></span></code></pre></div><h3 id=通过包大小标记小包流量>通过包大小标记小包流量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=forward comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
-</span></span></code></pre></div><h3 id=通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制>通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ip firewall mangle add action=mark-connection chain=prerouting comment=qB-1 new-connection-mark=PT-conection src-address=10.0.0.55
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-connection chain=prerouting comment=qB-2 new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=PT connection-mark=PT-conection new-packet-mark=qBittorent_packet passthrough=no
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-connection chain=forward comment=qB-1 disabled=yes new-connection-mark=PT-conection src-address=10.0.0.55
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-connection chain=forward comment=qB-2 disabled=yes new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
-</span></span><span style=display:flex><span>/ip firewall mangle add action=mark-packet chain=forward comment=PT connection-mark=PT-conection disabled=yes new-packet-mark=qBittorent_packet passthrough=no
-</span></span></code></pre></div><h3 id=建议根据截图重新排序>建议根据截图重新排序</h3><p><img src=assets/12.png alt=12></p><h3 id=在ipv6中做相同的mangle注意mark标记选择与v4时配置的一致>在ipv6中做相同的mangle，注意mark标记选择与v4时配置的一致</h3><h3 id=通过端口标记dns流量-1>通过端口标记DNS流量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
-</span></span></code></pre></div><h3 id=通过端口标记web流量-1>通过端口标记WEB流量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
-</span></span></code></pre></div><h3 id=通过包大小标记小包流量-1>通过包大小标记小包流量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
-</span></span></code></pre></div><h3 id=通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制量>通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制量</h3><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/ipv6 firewall mangle add action=mark-connection chain=prerouting comment=qB-1 new-connection-mark=PT-conection src-address=dc00::1056
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-connection chain=prerouting comment=qB-2 new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=PT connection-mark=PT-conection new-packet-mark=qBittorent_packet passthrough=no
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-connection chain=forward comment=qB-1 disabled=yes new-connection-mark=PT-conection src-address=dc00::1055
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-connection chain=forward comment=qB-2 disabled=yes new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
-</span></span><span style=display:flex><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=PT connection-mark=PT-conection disabled=yes new-packet-mark=qBittorent_packet passthrough=no
-</span></span></code></pre></div><h3 id=建议根据截图重新排序-1>建议根据截图重新排序</h3><p><img src=assets/13.png alt=13></p><h4 id=在queue-tree配置流量优先级分别对up上行和down下行流量进行流控上下行总带宽及各应用的优先级允许的最大上下行burst-limit突发速率等需根据使用人具体情况逐步调试至最佳状况>在queue tree配置流量优先级。分别对up上行和down下行流量进行流控。上下行总带宽及各应用的优先级、允许的最大上下行，Burst Limit突发速率等需根据使用人具体情况逐步调试至最佳状况。</h4><h4 id=本例中up中的50m为宽带上传总上限down中400m为宽带下载总上限其余各类型流量限速可自行调整>本例中，UP中的50M为宽带上传总上限，DOWN中400M为宽带下载总上限，其余各类型流量限速可自行调整</h4><h4 id=dns流量优先级为1最高其次为小包流量优先级为2web流量优先级为3未被标记的兜底流量优先级为6qbittorrent流量优先级为最低的7>DNS流量优先级为1（最高），其次为小包流量优先级为2，WEB流量优先级为3，未被标记的兜底流量优先级为6，qBittorrent流量优先级为最低的7</h4><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-fallback data-lang=fallback><span style=display:flex><span>/queue tree
-</span></span><span style=display:flex><span>add bucket-size=0.05 max-limit=50M name=UP parent=wan queue=Fq_Codel_Up
-</span></span><span style=display:flex><span>add bucket-size=0.005 max-limit=5M name=1_Dns_up packet-mark=Dns-packet parent=UP priority=1 queue=Fq_Codel_Dns_Up
-</span></span><span style=display:flex><span>add bucket-size=0.01 max-limit=10M name=2_Small_up packet-mark=Small-packet parent=UP priority=2 queue=Fq_Codel_Small_Up
-</span></span><span style=display:flex><span>add bucket-size=0.03 burst-limit=60M burst-threshold=10M burst-time=5s max-limit=55M name=3_Web_up packet-mark=Web-packet parent=UP priority=3 queue=Fq_Codel_Web_Up
-</span></span><span style=display:flex><span>add burst-time=20s max-limit=55M name=6_Nomark_up packet-mark=no-mark parent=UP priority=6 queue=Fq_Codel_Nomark_Up
-</span></span><span style=display:flex><span>add bucket-size=0.06 max-limit=50M name=7_qb_up packet-mark=qBittorent_packet parent=UP priority=7 queue=Fq_Codel_Pt_Up
-</span></span><span style=display:flex><span>add bucket-size=0.05 max-limit=400M name=DOWN parent=lan queue=Fq_Codel_Down
-</span></span><span style=display:flex><span>add bucket-size=0.005 limit-at=5M max-limit=5M name=1_Dns_down packet-mark=Dns-packet parent=DOWN priority=1 queue=Fq_Codel_Dns_Down
-</span></span><span style=display:flex><span>add bucket-size=0.01 limit-at=10M max-limit=10M name=2_Small_down packet-mark=Small-packet parent=DOWN priority=2 queue=Fq_Codel_Small_Down
-</span></span><span style=display:flex><span>add bucket-size=0.03 max-limit=400M name=3_Web_down packet-mark=Web-packet parent=DOWN priority=3 queue=Fq_Codel_Web_Down
-</span></span><span style=display:flex><span>add max-limit=400M name=6_Nomark_down packet-mark=no-mark parent=DOWN priority=6 queue=Fq_Codel_Nomark_Down
-</span></span><span style=display:flex><span>add bucket-size=0.06 max-limit=400M name=7_qb_down packet-mark=qBittorent_packet parent=DOWN priority=7 queue=Fq_Codel_Pt_Down
-</span></span></code></pre></div><p><img src=assets/15.png alt=15></p><div id=utterances-comments><script src=https://utteranc.es/client.js repo=hanigege/blog-comments issue-term=pathname theme=github-light crossorigin=anonymous async></script></div></div><footer class=content__footer></footer></section><section class=page__aside><div class=aside__about><div class=aside__about><span class=about__logo role=img>🍚</span>&nbsp;<h1 class=about__title>root</h1></div><ul class=aside__social-links></ul></div><hr><div class=aside__content><p>2026-02-27</p><hr>On this page:<nav id=TableOfContents><ol><li><a href=#1为-dnsweb-等小包流量设置更高优先级提高网页响应速度适合一般用户使用>1、为 DNS、Web 等小包流量设置更高优先级，提高网页响应速度，适合一般用户使用。</a><ol><li><a href=#添加queue-type>添加queue type</a></li><li><a href=#配置-queue-tree>配置 queue tree</a></li><li><a href=#ipv4防火墙中使用mangle标记不同类型的流量可直接复制不用修改>ipv4防火墙中使用mangle标记不同类型的流量（可直接复制，不用修改）</a></li></ol></li><li><a href=#2为宽带及特定服务设定上传下载限速并按服务设定优先级主要适合ptbt用户pcdn也可参考使用一般家用用第一种即可>2、为宽带及特定服务设定上传下载限速，并按服务设定优先级，主要适合PT、BT用户，PCDN也可参考使用，一般家用用第一种即可</a><ol><li><a href=#ipv4防火墙中使用mangle标记需设定优先级的流量>ipv4防火墙中使用mangle标记需设定优先级的流量</a></li><li><a href=#通过端口标记dns流量>通过端口标记DNS流量</a></li><li><a href=#通过端口标记web流量>通过端口标记WEB流量</a></li><li><a href=#通过包大小标记小包流量>通过包大小标记小包流量</a></li><li><a href=#通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制>通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制</a></li><li><a href=#建议根据截图重新排序>建议根据截图重新排序</a></li><li><a href=#在ipv6中做相同的mangle注意mark标记选择与v4时配置的一致>在ipv6中做相同的mangle，注意mark标记选择与v4时配置的一致</a></li><li><a href=#通过端口标记dns流量-1>通过端口标记DNS流量</a></li><li><a href=#通过端口标记web流量-1>通过端口标记WEB流量</a></li><li><a href=#通过包大小标记小包流量-1>通过包大小标记小包流量</a></li><li><a href=#通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制量>通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制量</a></li><li><a href=#建议根据截图重新排序-1>建议根据截图重新排序</a></li></ol></li></ol></nav></div></section><footer class=page__footer><p class=copyright>© <strong>Gary</strong>.</p><p class=advertisement>Powered by <a>bash&sh</a>.</p></footer></div></body></html>
+<!DOCTYPE html>
+<html lang="zh">
+
+    <head><title>04.RouterOS使用queue_tree配置流量整形 &ndash; bash</title>
+<meta name="description" content="">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8"/>
+
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css" integrity="sha512-IW0nhlW5MgNydsXJO40En2EoCkTTjZhI3yuODrZIc8cQ4h1XcF53PsqDHa09NqnkXuIe0Oiyyj171BqZFwISBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+<link id="theme-palette" rel="stylesheet" href="https://purodn.de5.net/css/palettes/base16-dark.css">
+<link rel="stylesheet" href="https://purodn.de5.net/css/risotto.css">
+<link rel="stylesheet" href="https://purodn.de5.net/css/custom.css">
+
+
+
+
+
+
+
+
+
+
+
+<style id="fouc-fix-style">
+   
+  * {
+    transition: none !important;
+  }
+   
+  html,
+  body {
+    background-color: #ffffff !important;
+  }
+  html[data-theme="dark"],
+  html[data-theme="dark"] body {
+    background-color: #1e1e1e !important;
+  }
+</style>
+
+<script>
+  (function () {
+    
+    var theme = localStorage.getItem("site-theme");
+    var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    if (theme === "dark" || (!theme && systemDark)) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        var fixStyle = document.getElementById("fouc-fix-style");
+        if (fixStyle) fixStyle.remove();
+      }, 50);
+    });
+  })();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+
+<style>
+   
+  .page__aside hr,
+  .aside__content hr {
+    display: none !important;
+  }
+  .aside__content p {
+    margin-bottom: 0.5rem !important;
+  }
+
+   
+  pre {
+    position: relative;
+    padding-top: 40px !important;
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+    border-radius: 10px !important;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    margin: 1.5em 0;
+  }
+  pre::-webkit-scrollbar {
+    height: 8px;
+  }
+  pre::-webkit-scrollbar-thumb {
+    background: #4a4a4a;
+    border-radius: 4px;
+  }
+  pre::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  code {
+    font-family: "JetBrains Mono", "Fira Code", Menlo, monospace !important;
+    font-size: 0.92em !important;
+    line-height: 1.6 !important;
+    color: #d4d4d4 !important;
+    background: transparent !important;
+    white-space: pre !important;
+  }
+
+   
+  .copy-code-button {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 5px 12px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #aaa;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    z-index: 100;
+    transition: all 0.25s ease;
+  }
+  .copy-code-button:hover {
+    background: rgba(102, 217, 239, 0.2);
+    color: #66d9ef;
+    border-color: #66d9ef;
+    transform: translateY(-1px);
+  }
+  .copy-code-button:active {
+    transform: translateY(0px);
+  }
+
+   
+  p img {
+    cursor: zoom-in;
+    transition: opacity 0.3s;
+    border-radius: 4px;
+    max-width: 100%;
+  }
+  p img:hover {
+    opacity: 0.9;
+  }
+  .medium-zoom-overlay {
+    z-index: 999998 !important;
+  }
+  .medium-zoom-image--opened {
+    z-index: 999999 !important;
+  }
+
+   
+  html[data-widen="true"] .page {
+    grid-template-areas: "header" "body" "footer" !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 95% !important;
+  }
+  html[data-widen="true"] .page__aside {
+    display: none !important;
+  }
+
+  #floating-widgets {
+    position: fixed;
+    bottom: 50px;
+    right: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 9999;
+  }
+  .widget-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #e0e0e0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    padding: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  .widget-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+  }
+  .widget-btn:active {
+    transform: translateY(0) scale(0.95);
+  }
+
+  html[data-theme="light"] #floating-widgets .widget-btn {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    color: #333333;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+  html[data-theme="light"] #floating-widgets .widget-btn:hover {
+    background: #f8f9fa;
+    color: #000000;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  }
+
+  #btn-back-to-top {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(20px);
+  }
+  #btn-back-to-top.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .theme-icon,
+  .widen-icon {
+    position: absolute;
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s ease;
+  }
+  .icon-moon {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .icon-sun {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-theme="light"] .icon-moon {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-theme="light"] .icon-sun {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .icon-expand {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .icon-compress {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-widen="true"] .icon-expand {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  html[data-widen="true"] .icon-compress {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media screen and (max-width: 768px) {
+    #floating-widgets {
+      right: 15px;
+      bottom: calc(75px + env(safe-area-inset-bottom));
+      gap: 12px;
+      transform: scale(0.9);
+      transform-origin: bottom right;
+    }
+    .widget-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 18px;
+    }
+  }
+</style>
+
+<div id="floating-widgets">
+  <button
+    id="btn-widen-toggle"
+    class="widget-btn"
+    title="正文拉升 (宽屏阅读)"
+    aria-label="Toggle Reading Mode"
+  >
+    <i class="fa-solid fa-expand widen-icon icon-expand"></i>
+    <i class="fa-solid fa-compress widen-icon icon-compress"></i>
+  </button>
+  <button
+    id="btn-zh-tw-toggle"
+    class="widget-btn"
+    title="简繁切换"
+    aria-label="Toggle Traditional/Simplified Chinese"
+  >
+    <i class="fa-solid fa-language"></i>
+  </button>
+  <button
+    id="btn-theme-toggle"
+    class="widget-btn"
+    title="切换浅深色模式"
+    aria-label="Toggle Dark/Light Theme"
+  >
+    <i class="fa-solid fa-moon theme-icon icon-moon"></i>
+    <i class="fa-solid fa-sun theme-icon icon-sun"></i>
+  </button>
+  <button
+    id="btn-back-to-top"
+    class="widget-btn"
+    title="回到顶部/直达底部"
+    aria-label="Back to top/bottom"
+  >
+    <i class="fa-solid fa-arrow-up" id="scroll-icon"></i>
+  </button>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    
+    document.querySelectorAll("pre").forEach((pre) => {
+      if (pre.querySelector(".copy-code-button")) return;
+      const button = document.createElement("button");
+      button.className = "copy-code-button";
+      button.type = "button";
+      button.innerText = "Copy";
+      button.addEventListener("click", () => {
+        const codeElement = pre.querySelector("code");
+        const code = codeElement ? codeElement.innerText : pre.innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          button.innerText = "Copied!";
+          button.style.background = "rgba(166, 226, 46, 0.2)";
+          button.style.color = "#a6e22e";
+          setTimeout(() => {
+            button.innerText = "Copy";
+            button.style.background = "";
+            button.style.color = "";
+          }, 2000);
+        });
+      });
+      pre.appendChild(button);
+    });
+
+    
+    const imagesToZoom = document.querySelectorAll("p img");
+    if (imagesToZoom.length > 0) {
+      mediumZoom(imagesToZoom, {
+        margin: 24,
+        background: "#1e1e1ecf",
+        scrollOffset: 40,
+      });
+    }
+
+    
+    const widenToggleBtn = document.getElementById("btn-widen-toggle");
+    let isWiden = localStorage.getItem("site-widen") === "true";
+
+    function applyWiden(state) {
+      if (state) {
+        document.documentElement.setAttribute("data-widen", "true");
+        localStorage.setItem("site-widen", "true");
+      } else {
+        document.documentElement.removeAttribute("data-widen");
+        localStorage.setItem("site-widen", "false");
+      }
+    }
+    applyWiden(isWiden);
+    widenToggleBtn.addEventListener("click", () => {
+      isWiden = !isWiden;
+      applyWiden(isWiden);
+    });
+
+    
+    const themeToggleBtn = document.getElementById("btn-theme-toggle");
+    const themePaletteLink = document.getElementById("theme-palette");
+
+    let baseUrl = "/css/palettes/";
+    if (themePaletteLink) {
+      const hrefMatch = themePaletteLink.href.match(/^(.*\/css\/palettes\/)/);
+      if (hrefMatch) baseUrl = hrefMatch[1];
+    }
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        if (themePaletteLink)
+          themePaletteLink.href = baseUrl + "base16-light.css";
+        document.documentElement.setAttribute("data-theme", "light");
+      } else {
+        if (themePaletteLink)
+          themePaletteLink.href = baseUrl + "base16-dark.css";
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      localStorage.setItem("site-theme", theme);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const currentTheme = document.documentElement.getAttribute("data-theme");
+      applyTheme(currentTheme === "light" ? "dark" : "light");
+    });
+
+    
+    const zhTwToggleBtn = document.getElementById("btn-zh-tw-toggle");
+    let isTraditional = localStorage.getItem("site-lang") === "zh-TW";
+    let s2tConverter = null,
+      t2sConverter = null;
+
+    function doConversion(toTraditional) {
+      if (typeof OpenCC === "undefined") return;
+      if (toTraditional && !s2tConverter)
+        s2tConverter = OpenCC.Converter({ from: "cn", to: "tw" });
+      if (!toTraditional && !t2sConverter)
+        t2sConverter = OpenCC.Converter({ from: "tw", to: "cn" });
+      const converter = toTraditional ? s2tConverter : t2sConverter;
+
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode: function (node) {
+            const parent = node.parentElement;
+            if (
+              parent &&
+              (parent.closest("SCRIPT") ||
+                parent.closest("STYLE") ||
+                parent.closest("PRE") ||
+                parent.closest("CODE") ||
+                parent.closest(".copy-code-button"))
+            ) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            if (node.nodeValue.trim() === "") return NodeFilter.FILTER_SKIP;
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        },
+        false,
+      );
+
+      const nodesToConvert = [];
+      let node;
+      while ((node = walker.nextNode())) nodesToConvert.push(node);
+      nodesToConvert.forEach((n) => (n.nodeValue = converter(n.nodeValue)));
+      localStorage.setItem("site-lang", toTraditional ? "zh-TW" : "zh-CN");
+    }
+
+    setTimeout(() => {
+      if (isTraditional) doConversion(true);
+    }, 500);
+
+    zhTwToggleBtn.addEventListener("click", () => {
+      isTraditional = !isTraditional;
+      doConversion(isTraditional);
+    });
+
+    
+    const backToTopBtn = document.getElementById("btn-back-to-top");
+    const scrollIcon = document.getElementById("scroll-icon");
+
+    window.addEventListener("scroll", () => {
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight;
+      const clientHeight = document.documentElement.clientHeight;
+      const isAtBottom = scrollTop + clientHeight >= scrollHeight - 50;
+
+      if (scrollTop > 300) {
+        backToTopBtn.classList.add("show");
+      } else {
+        backToTopBtn.classList.remove("show");
+      }
+
+      if (scrollTop <= 10) {
+        scrollIcon.classList.replace("fa-arrow-up", "fa-arrow-down");
+        backToTopBtn.title = "直达底部";
+        backToTopBtn.classList.add("show");
+      } else if (isAtBottom) {
+        scrollIcon.classList.replace("fa-arrow-down", "fa-arrow-up");
+        backToTopBtn.title = "回到顶部";
+      } else {
+        if (scrollIcon.classList.contains("fa-arrow-down")) {
+          scrollIcon.classList.replace("fa-arrow-down", "fa-arrow-up");
+          backToTopBtn.title = "回到顶部";
+        }
+      }
+    });
+
+    backToTopBtn.addEventListener("click", () => {
+      if (scrollIcon.classList.contains("fa-arrow-up")) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+    });
+
+    if (window.pageYOffset <= 10) {
+      scrollIcon.classList.replace("fa-arrow-up", "fa-arrow-down");
+      backToTopBtn.title = "直达底部";
+      backToTopBtn.classList.add("show");
+    }
+  });
+</script>
+
+</head>
+
+    <body>
+        <div class="page">
+
+            <header class="page__header"><nav class="page__nav main-nav">
+    <link rel="stylesheet" href="/css/custom.css">
+    <ul>
+      <li class="nomarker"><h1 class="page__logo"><a href="https://purodn.de5.net/" class="page__logo-inner">bash</a></h1></li>
+    
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/freebsd/" title="">FreeBSD</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/linux/" title="">Linux</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/routers/" title="">Routers</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/categories/other/" title="">Other</a></li>
+    
+    <li class="main-nav__item"><a class="nav-main-item" href="https://purodn.de5.net/about/" title="">About</a></li>
+    
+    </ul>
+</nav>
+</header>
+
+            <section class="page__body">
+    <header class="content__header">
+        <h1>04.RouterOS使用queue_tree配置流量整形</h1>
+    </header>
+    <div class="content__body">
+        <h1 id="本教程介绍使用-queue-tree-开启-ros-的流控功能">本教程介绍使用 queue tree 开启 ROS 的流控功能</h1>
+<p>本教程介绍如何使用 RouterOS 的 <code>queue tree</code> 实现流量整形。
+文章分成两种方案：</p>
+<ol>
+<li><strong>为 DNS、Web 等小包流量设置更高优先级</strong>，提高网页响应速度，适合一般用户；</li>
+<li><strong>为宽带及特定服务设定上传/下载限速，并按服务设定优先级</strong>，适合 BT/PT 等大流量应用用户。</li>
+</ol>
+<hr>
+<h2 id="1为-dnsweb-等小包流量设置更高优先级提高网页响应速度适合一般用户使用">1、为 DNS、Web 等小包流量设置更高优先级，提高网页响应速度，适合一般用户使用。</h2>
+<h3 id="添加queue-type">添加queue type</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span> fq-codel-interval<span style="color:#f92672">=</span>30ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span> fq-codel-memlimit<span style="color:#f92672">=</span>4096.0KiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-target<span style="color:#f92672">=</span>3ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Dns_Up
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">256</span> fq-codel-interval<span style="color:#f92672">=</span>30ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span> fq-codel-memlimit<span style="color:#f92672">=</span>8.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-target<span style="color:#f92672">=</span>3ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Dns_Down
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-memlimit<span style="color:#f92672">=</span>8.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-target<span style="color:#f92672">=</span>5ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Small_Up
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-memlimit<span style="color:#f92672">=</span>16.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-target<span style="color:#f92672">=</span>5ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Small_Down
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-memlimit<span style="color:#f92672">=</span>64.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1400</span> fq-codel-target<span style="color:#f92672">=</span>5ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Web_Up
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">1024</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">4096</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> fq-codel-target<span style="color:#f92672">=</span>5ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Web_Down
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">1024</span> fq-codel-interval<span style="color:#f92672">=</span>100ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1400</span> fq-codel-target<span style="color:#f92672">=</span>8ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Stream_Up
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-interval<span style="color:#f92672">=</span>100ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">10240</span> fq-codel-memlimit<span style="color:#f92672">=</span>256.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> fq-codel-target<span style="color:#f92672">=</span>8ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Stream_Down
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-interval<span style="color:#f92672">=</span>100ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">10240</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1400</span> fq-codel-target<span style="color:#f92672">=</span>20ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Nomark_Up
+</span></span><span style="display:flex;"><span>/queue type add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">4096</span>  fq-codel-interval<span style="color:#f92672">=</span>100ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">10240</span> fq-codel-memlimit<span style="color:#f92672">=</span>256.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> fq-codel-target<span style="color:#f92672">=</span>15ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Nomark_Down
+</span></span></code></pre></div><h3 id="配置-queue-tree">配置 queue tree</h3>
+<blockquote>
+<p>自行修改桥的名称（bridge1）及pppoe拨号口（pppoe-out1）的名称</p>
+</blockquote>
+<h4 id="注下行down配置了bridge则用beidge未配置则用lan网卡">注：下行Down，配置了bridge则用beidge，未配置则用lan网卡</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.005 name<span style="color:#f92672">=</span>Dns-packet-Down packet-mark<span style="color:#f92672">=</span>Dns-packet parent<span style="color:#f92672">=</span>bridge1 priority<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span> queue<span style="color:#f92672">=</span>Fq_Codel_Dns_Down
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.01 name<span style="color:#f92672">=</span>Small-packet-Down packet-mark<span style="color:#f92672">=</span>Small-packet parent<span style="color:#f92672">=</span>bridge1 priority<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span> queue<span style="color:#f92672">=</span>Fq_Codel_Small_Down
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.03 name<span style="color:#f92672">=</span>Web-packet-Down packet-mark<span style="color:#f92672">=</span>Web-packet parent<span style="color:#f92672">=</span>bridge1 priority<span style="color:#f92672">=</span><span style="color:#ae81ff">3</span> queue<span style="color:#f92672">=</span>Fq_Codel_Web_Down
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.06 name<span style="color:#f92672">=</span>Stream-Packet-Down packet-mark<span style="color:#f92672">=</span>Stream-packet parent<span style="color:#f92672">=</span>bridge1 priority<span style="color:#f92672">=</span><span style="color:#ae81ff">4</span> queue<span style="color:#f92672">=</span>Fq_Codel_Stream_Down
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.1 name<span style="color:#f92672">=</span>Nomark-Packet-Down packet-mark<span style="color:#f92672">=</span>no-mark parent<span style="color:#f92672">=</span>bridge1 priority<span style="color:#f92672">=</span><span style="color:#ae81ff">6</span> queue<span style="color:#f92672">=</span>Fq_Codel_Nomark_Down
+</span></span></code></pre></div><h4 id="注上行up接口直接用网卡wan">注：上行UP，接口直接用网卡wan</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.005 name<span style="color:#f92672">=</span>Dns-packet-Up packet-mark<span style="color:#f92672">=</span>Dns-packet parent<span style="color:#f92672">=</span>wan priority<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span> queue<span style="color:#f92672">=</span>Fq_Codel_Dns_Up
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.01 name<span style="color:#f92672">=</span>Small-packet-Up packet-mark<span style="color:#f92672">=</span>Small-packet parent<span style="color:#f92672">=</span>wan priority<span style="color:#f92672">=</span><span style="color:#ae81ff">2</span> queue<span style="color:#f92672">=</span>Fq_Codel_Small_Up
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.03 name<span style="color:#f92672">=</span>Web-packet-Up packet-mark<span style="color:#f92672">=</span>Web-packet parent<span style="color:#f92672">=</span>wan priority<span style="color:#f92672">=</span><span style="color:#ae81ff">3</span> queue<span style="color:#f92672">=</span>Fq_Codel_Web_Up
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.06 name<span style="color:#f92672">=</span>Stream-Packet-Up packet-mark<span style="color:#f92672">=</span>Stream-packet parent<span style="color:#f92672">=</span>wan priority<span style="color:#f92672">=</span><span style="color:#ae81ff">4</span> queue<span style="color:#f92672">=</span>Fq_Codel_Stream_Up
+</span></span><span style="display:flex;"><span>/queue tree add bucket-size<span style="color:#f92672">=</span>0.1 name<span style="color:#f92672">=</span>Nomark-Packet-Up packet-mark<span style="color:#f92672">=</span>no-mark parent<span style="color:#f92672">=</span>wan priority<span style="color:#f92672">=</span><span style="color:#ae81ff">6</span> queue<span style="color:#f92672">=</span>Fq_Codel_Nomark_Up
+</span></span></code></pre></div><h3 id="ipv4防火墙中使用mangle标记不同类型的流量可直接复制不用修改">ipv4防火墙中使用mangle标记不同类型的流量（可直接复制，不用修改）</h3>
+<p>下面示例为 IPv4 的 mangle 标记规则：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span><span style="color:#ae81ff">53</span> protocol<span style="color:#f92672">=</span>udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>53,853 protocol<span style="color:#f92672">=</span>tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting new-packet-mark<span style="color:#f92672">=</span>Web-packet packet-mark<span style="color:#f92672">=</span>no-mark passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>80,443,8080 protocol<span style="color:#f92672">=</span>tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting new-packet-mark<span style="color:#f92672">=</span>Web-packet packet-mark<span style="color:#f92672">=</span>no-mark passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>80,443,8080 protocol<span style="color:#f92672">=</span>udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting new-packet-mark<span style="color:#f92672">=</span>Small-packet packet-mark<span style="color:#f92672">=</span>no-mark packet-size<span style="color:#f92672">=</span>0-512 connection-bytes<span style="color:#f92672">=</span>0-256k passthrough<span style="color:#f92672">=</span>no
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting new-packet-mark<span style="color:#f92672">=</span>Stream-packet packet-mark<span style="color:#f92672">=</span>no-mark passthrough<span style="color:#f92672">=</span>no
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span><span style="color:#ae81ff">53</span> protocol<span style="color:#f92672">=</span>udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>53,853 protocol<span style="color:#f92672">=</span>tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward new-packet-mark<span style="color:#f92672">=</span>Web-packet packet-mark<span style="color:#f92672">=</span>no-mark passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>80,443,8080 protocol<span style="color:#f92672">=</span>tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward new-packet-mark<span style="color:#f92672">=</span>Web-packet packet-mark<span style="color:#f92672">=</span>no-mark passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>80,443,8080 protocol<span style="color:#f92672">=</span>udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward new-packet-mark<span style="color:#f92672">=</span>Small-packet packet-mark<span style="color:#f92672">=</span>no-mark packet-size<span style="color:#f92672">=</span>0-512 connection-bytes<span style="color:#f92672">=</span>0-256k passthrough<span style="color:#f92672">=</span>no
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward new-packet-mark<span style="color:#f92672">=</span>Stream-packet packet-mark<span style="color:#f92672">=</span>no-mark passthrough<span style="color:#f92672">=</span>no
+</span></span></code></pre></div><blockquote>
+<p>ipv6防火墙中使用mangle标记不同类型的流量（可直接复制，不用修改）</p>
+</blockquote>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting new-packet-mark=Stream-packet packet-mark=no-mark passthrough=no
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 connection-bytes=0-256k passthrough=no
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward new-packet-mark=Stream-packet packet-mark=no-mark passthrough=no
+</span></span></code></pre></div><hr>
+<h2 id="2为宽带及特定服务设定上传下载限速并按服务设定优先级主要适合ptbt用户pcdn也可参考使用一般家用用第一种即可">2、为宽带及特定服务设定上传下载限速，并按服务设定优先级，主要适合PT、BT用户，PCDN也可参考使用，一般家用用第一种即可</h2>
+<p>添加queue type，为每个类型的流量添加一个type</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>/queue type
+</span></span><span style="display:flex;"><span>set <span style="color:#ae81ff">1</span> pfifo-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">256</span>
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span> fq-codel-interval<span style="color:#f92672">=</span>30ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span> fq-codel-memlimit<span style="color:#f92672">=</span>4096.0KiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-target<span style="color:#f92672">=</span>3ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Dns_Up
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">256</span> fq-codel-interval<span style="color:#f92672">=</span>30ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">128</span> fq-codel-memlimit<span style="color:#f92672">=</span>8.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-target<span style="color:#f92672">=</span>3ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Dns_Down
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-memlimit<span style="color:#f92672">=</span>8.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Small_Up
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-memlimit<span style="color:#f92672">=</span>16.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Small_Down
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-memlimit<span style="color:#f92672">=</span>64.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1400</span> kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Web_Up
+</span></span><span style="display:flex;"><span>add fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">4096</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Web_Down
+</span></span><span style="display:flex;"><span>add fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1400</span> fq-codel-target<span style="color:#f92672">=</span>8ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Pt_Up
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span> fq-codel-memlimit<span style="color:#f92672">=</span>256.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> fq-codel-target<span style="color:#f92672">=</span>8ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Pt_Down
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1400</span> fq-codel-target<span style="color:#f92672">=</span>20ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Nomark_Up
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">4096</span> fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span> fq-codel-memlimit<span style="color:#f92672">=</span>256.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> fq-codel-target<span style="color:#f92672">=</span>15ms kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Nomark_Down
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">8192</span> fq-codel-memlimit<span style="color:#f92672">=</span>128.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1500</span> kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Down
+</span></span><span style="display:flex;"><span>add fq-codel-flows<span style="color:#f92672">=</span><span style="color:#ae81ff">2048</span> fq-codel-interval<span style="color:#f92672">=</span>50ms fq-codel-limit<span style="color:#f92672">=</span><span style="color:#ae81ff">4096</span> fq-codel-memlimit<span style="color:#f92672">=</span>64.0MiB fq-codel-quantum<span style="color:#f92672">=</span><span style="color:#ae81ff">1480</span> kind<span style="color:#f92672">=</span>fq-codel name<span style="color:#f92672">=</span>Fq_Codel_Up
+</span></span></code></pre></div><p><img src="assets/11.png" alt="11"></p>
+<h3 id="ipv4防火墙中使用mangle标记需设定优先级的流量">ipv4防火墙中使用mangle标记需设定优先级的流量</h3>
+<h3 id="通过端口标记dns流量">通过端口标记DNS流量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting comment<span style="color:#f92672">=</span>DNS disabled<span style="color:#f92672">=</span>yes new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span><span style="color:#ae81ff">53</span> protocol<span style="color:#f92672">=</span>udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>prerouting comment<span style="color:#f92672">=</span>DNS disabled<span style="color:#f92672">=</span>yes new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>53,853 protocol<span style="color:#f92672">=</span>tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward comment<span style="color:#f92672">=</span>DNS disabled<span style="color:#f92672">=</span>yes new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span><span style="color:#ae81ff">53</span> protocol<span style="color:#f92672">=</span>udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action<span style="color:#f92672">=</span>mark-packet chain<span style="color:#f92672">=</span>forward comment<span style="color:#f92672">=</span>DNS disabled<span style="color:#f92672">=</span>yes new-packet-mark<span style="color:#f92672">=</span>Dns-packet passthrough<span style="color:#f92672">=</span>no port<span style="color:#f92672">=</span>53,853 protocol<span style="color:#f92672">=</span>tcp
+</span></span></code></pre></div><h3 id="通过端口标记web流量">通过端口标记WEB流量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
+</span></span></code></pre></div><h3 id="通过包大小标记小包流量">通过包大小标记小包流量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=forward comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
+</span></span></code></pre></div><h3 id="通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制">通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ip firewall mangle add action=mark-connection chain=prerouting comment=qB-1 new-connection-mark=PT-conection src-address=10.0.0.55
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-connection chain=prerouting comment=qB-2 new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=prerouting comment=PT connection-mark=PT-conection new-packet-mark=qBittorent_packet passthrough=no
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-connection chain=forward comment=qB-1 disabled=yes new-connection-mark=PT-conection src-address=10.0.0.55
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-connection chain=forward comment=qB-2 disabled=yes new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
+</span></span><span style="display:flex;"><span>/ip firewall mangle add action=mark-packet chain=forward comment=PT connection-mark=PT-conection disabled=yes new-packet-mark=qBittorent_packet passthrough=no
+</span></span></code></pre></div><h3 id="建议根据截图重新排序">建议根据截图重新排序</h3>
+<p><img src="assets/12.png" alt="12"></p>
+<h3 id="在ipv6中做相同的mangle注意mark标记选择与v4时配置的一致">在ipv6中做相同的mangle，注意mark标记选择与v4时配置的一致</h3>
+<h3 id="通过端口标记dns流量-1">通过端口标记DNS流量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=DNS disabled=yes new-packet-mark=Dns-packet passthrough=no port=53,853 protocol=tcp
+</span></span></code></pre></div><h3 id="通过端口标记web流量-1">通过端口标记WEB流量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=tcp
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=WEB disabled=yes new-packet-mark=Web-packet packet-mark=no-mark passthrough=no port=80,443,8080 protocol=udp
+</span></span></code></pre></div><h3 id="通过包大小标记小包流量-1">通过包大小标记小包流量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=SMALL connection-bytes=0-256000 disabled=yes new-packet-mark=Small-packet packet-mark=no-mark packet-size=0-512 passthrough=no
+</span></span></code></pre></div><h3 id="通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制量">通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制量</h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-connection chain=prerouting comment=qB-1 new-connection-mark=PT-conection src-address=dc00::1056
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-connection chain=prerouting comment=qB-2 new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=prerouting comment=PT connection-mark=PT-conection new-packet-mark=qBittorent_packet passthrough=no
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-connection chain=forward comment=qB-1 disabled=yes new-connection-mark=PT-conection src-address=dc00::1055
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-connection chain=forward comment=qB-2 disabled=yes new-connection-mark=PT-conection src-mac-address=02:42:0A:00:00:1F
+</span></span><span style="display:flex;"><span>/ipv6 firewall mangle add action=mark-packet chain=forward comment=PT connection-mark=PT-conection disabled=yes new-packet-mark=qBittorent_packet passthrough=no
+</span></span></code></pre></div><h3 id="建议根据截图重新排序-1">建议根据截图重新排序</h3>
+<p><img src="assets/13.png" alt="13"></p>
+<h4 id="在queue-tree配置流量优先级分别对up上行和down下行流量进行流控上下行总带宽及各应用的优先级允许的最大上下行burst-limit突发速率等需根据使用人具体情况逐步调试至最佳状况">在queue tree配置流量优先级。分别对up上行和down下行流量进行流控。上下行总带宽及各应用的优先级、允许的最大上下行，Burst Limit突发速率等需根据使用人具体情况逐步调试至最佳状况。</h4>
+<h4 id="本例中up中的50m为宽带上传总上限down中400m为宽带下载总上限其余各类型流量限速可自行调整">本例中，UP中的50M为宽带上传总上限，DOWN中400M为宽带下载总上限，其余各类型流量限速可自行调整</h4>
+<h4 id="dns流量优先级为1最高其次为小包流量优先级为2web流量优先级为3未被标记的兜底流量优先级为6qbittorrent流量优先级为最低的7">DNS流量优先级为1（最高），其次为小包流量优先级为2，WEB流量优先级为3，未被标记的兜底流量优先级为6，qBittorrent流量优先级为最低的7</h4>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>/queue tree
+</span></span><span style="display:flex;"><span>add bucket-size=0.05 max-limit=50M name=UP parent=wan queue=Fq_Codel_Up
+</span></span><span style="display:flex;"><span>add bucket-size=0.005 max-limit=5M name=1_Dns_up packet-mark=Dns-packet parent=UP priority=1 queue=Fq_Codel_Dns_Up
+</span></span><span style="display:flex;"><span>add bucket-size=0.01 max-limit=10M name=2_Small_up packet-mark=Small-packet parent=UP priority=2 queue=Fq_Codel_Small_Up
+</span></span><span style="display:flex;"><span>add bucket-size=0.03 burst-limit=60M burst-threshold=10M burst-time=5s max-limit=55M name=3_Web_up packet-mark=Web-packet parent=UP priority=3 queue=Fq_Codel_Web_Up
+</span></span><span style="display:flex;"><span>add burst-time=20s max-limit=55M name=6_Nomark_up packet-mark=no-mark parent=UP priority=6 queue=Fq_Codel_Nomark_Up
+</span></span><span style="display:flex;"><span>add bucket-size=0.06 max-limit=50M name=7_qb_up packet-mark=qBittorent_packet parent=UP priority=7 queue=Fq_Codel_Pt_Up
+</span></span><span style="display:flex;"><span>add bucket-size=0.05 max-limit=400M name=DOWN parent=lan queue=Fq_Codel_Down
+</span></span><span style="display:flex;"><span>add bucket-size=0.005 limit-at=5M max-limit=5M name=1_Dns_down packet-mark=Dns-packet parent=DOWN priority=1 queue=Fq_Codel_Dns_Down
+</span></span><span style="display:flex;"><span>add bucket-size=0.01 limit-at=10M max-limit=10M name=2_Small_down packet-mark=Small-packet parent=DOWN priority=2 queue=Fq_Codel_Small_Down
+</span></span><span style="display:flex;"><span>add bucket-size=0.03 max-limit=400M name=3_Web_down packet-mark=Web-packet parent=DOWN priority=3 queue=Fq_Codel_Web_Down
+</span></span><span style="display:flex;"><span>add max-limit=400M name=6_Nomark_down packet-mark=no-mark parent=DOWN priority=6 queue=Fq_Codel_Nomark_Down
+</span></span><span style="display:flex;"><span>add bucket-size=0.06 max-limit=400M name=7_qb_down packet-mark=qBittorent_packet parent=DOWN priority=7 queue=Fq_Codel_Pt_Down
+</span></span></code></pre></div><p><img src="assets/15.png" alt="15"></p>
+
+<div id="utterances-comments">
+  <script src="https://utteranc.es/client.js"
+      repo="hanigege/blog-comments"
+      issue-term="pathname"
+      theme="github-light"
+      crossorigin="anonymous"
+      async>
+  </script>
+</div>
+
+
+
+
+    </div>
+    <footer class="content__footer"></footer>
+
+            </section>
+
+            <section class="page__aside">
+                <div class="aside__about">
+<div class="aside__about">
+    <span class="about__logo" role="img">🍚</span>&nbsp;
+    
+<h1 class="about__title">root</h1>
+
+</div>
+
+
+<ul class="aside__social-links">
+    
+</ul>
+</div><hr>
+                <div class="aside__content">
+    
+    
+        <p>
+            
+            2026-02-27
+        </p>
+    
+
+    
+	    <hr>
+	    On this page:
+	    <nav id="TableOfContents">
+  <ol>
+    <li><a href="#1为-dnsweb-等小包流量设置更高优先级提高网页响应速度适合一般用户使用">1、为 DNS、Web 等小包流量设置更高优先级，提高网页响应速度，适合一般用户使用。</a>
+      <ol>
+        <li><a href="#添加queue-type">添加queue type</a></li>
+        <li><a href="#配置-queue-tree">配置 queue tree</a></li>
+        <li><a href="#ipv4防火墙中使用mangle标记不同类型的流量可直接复制不用修改">ipv4防火墙中使用mangle标记不同类型的流量（可直接复制，不用修改）</a></li>
+      </ol>
+    </li>
+    <li><a href="#2为宽带及特定服务设定上传下载限速并按服务设定优先级主要适合ptbt用户pcdn也可参考使用一般家用用第一种即可">2、为宽带及特定服务设定上传下载限速，并按服务设定优先级，主要适合PT、BT用户，PCDN也可参考使用，一般家用用第一种即可</a>
+      <ol>
+        <li><a href="#ipv4防火墙中使用mangle标记需设定优先级的流量">ipv4防火墙中使用mangle标记需设定优先级的流量</a></li>
+        <li><a href="#通过端口标记dns流量">通过端口标记DNS流量</a></li>
+        <li><a href="#通过端口标记web流量">通过端口标记WEB流量</a></li>
+        <li><a href="#通过包大小标记小包流量">通过包大小标记小包流量</a></li>
+        <li><a href="#通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制">通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制</a></li>
+        <li><a href="#建议根据截图重新排序">建议根据截图重新排序</a></li>
+        <li><a href="#在ipv6中做相同的mangle注意mark标记选择与v4时配置的一致">在ipv6中做相同的mangle，注意mark标记选择与v4时配置的一致</a></li>
+        <li><a href="#通过端口标记dns流量-1">通过端口标记DNS流量</a></li>
+        <li><a href="#通过端口标记web流量-1">通过端口标记WEB流量</a></li>
+        <li><a href="#通过包大小标记小包流量-1">通过包大小标记小包流量</a></li>
+        <li><a href="#通过mac地址或ip地址标记qb的流量可同时标记2个qb其上传及下载速度将加总后做限制量">通过mac地址或IP地址标记qb的流量，可同时标记2个qb，其上传及下载速度将加总后做限制量</a></li>
+        <li><a href="#建议根据截图重新排序-1">建议根据截图重新排序</a></li>
+      </ol>
+    </li>
+  </ol>
+</nav>
+    
+
+                </div></section>
+
+            <footer class="page__footer">
+ <p class="copyright">© <strong>Gary</strong>.</p>
+ <p class="advertisement">Powered by <a>bash&sh</a>.</p>
+</footer>
+
+        </div>
+    </body>
+
+</html>
